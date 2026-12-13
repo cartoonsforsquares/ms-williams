@@ -30,6 +30,7 @@
   --bead: 26px;              /* height of one row of beads */
 }
 @font-face { font-family: 'Ms.Williams Shadow'; src: url(fonts/MsWilliamsShadow-Regular.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Ms.Williams Outline'; src: url(fonts/MsWilliamsOutline-Regular.woff2) format('woff2'); font-display: block; }
 @font-face { font-family: 'Geist'; src: url(fonts/Geist-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
 
 * { box-sizing: border-box; }
@@ -99,6 +100,20 @@ input[type=range] { flex: 1; max-width: 220px; accent-color: var(--ink); }
 .pill:disabled { opacity: .5; cursor: progress; }
 #pngStatus:empty { display: none; }
 
+/* type test: Shadow / Outline switch and outline colours */
+.styles { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 999px; box-shadow: 2px 2px 0 var(--ink); background: #fff; overflow: hidden; }
+.seg button { font: 500 10.5px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: none; border: 0; padding: 9px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button[aria-pressed=true] { background: #f49ac1; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--ink); background: var(--c); cursor: pointer; padding: 0; position: relative; }
+.sw[aria-pressed=true] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
+.sw.custom { background: conic-gradient(#e0245e, #f5b700, #3cb371, #2a5bd7, #7a2bd1, #e0245e); overflow: hidden; }
+.sw.custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+.preview.outline { font-family: 'Ms.Williams Outline', sans-serif; color: var(--outline, var(--ink)); }
+@media (pointer: coarse) { .sw { width: 32px; height: 32px; } .seg button { min-height: 40px; } }
+
 /* make a poster: a little 9:16 poster mock beside the copy */
 .poster-row { display: flex; gap: 24px; align-items: center; }
 .mini-poster { flex: none; width: 140px; height: auto; display: block; transform: rotate(-3deg); border: 5px solid #fff; box-shadow: 0 6px 14px rgba(40, 30, 20, .25); }
@@ -115,6 +130,21 @@ a.pill { text-decoration: none; }
 footer { text-align: center; }
 .more { display: grid; justify-items: center; gap: 10px; margin-top: calc(var(--gap) * -.5); }
 .more .pill { margin: 0; }
+/* download: two fonts, two buttons */
+.get { gap: 22px; margin-top: 0; }
+.fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; }
+.font-btn { display: grid; justify-items: center; gap: 4px; padding: 20px 14px 18px; background: var(--card); border: 0; cursor: pointer; color: var(--ink); font: inherit;
+  box-shadow: 0 1px 1px rgba(40, 30, 20, .08), 0 10px 24px -8px rgba(40, 30, 20, .22); transform: rotate(var(--r, -1deg)); transition: transform .15s; }
+.font-btn + .font-btn { --r: 1deg; }
+.font-btn:hover { transform: rotate(0deg) translateY(-2px); }
+.font-btn:active { transform: translateY(1px) scale(.98); }
+.font-btn:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+.font-btn .sample { font: 400 64px/1.1 var(--display); }
+.font-btn .sample.outline { font-family: 'Ms.Williams Outline', sans-serif; color: var(--ink); }
+.font-btn .font-name { font-size: 13px; }
+.font-btn .fine { font-size: 11.5px; }
+.font-btn .pill { margin: 10px 0 0; }
+.font-btn:hover .pill { background: #fde3ee; }
 
 @media (max-width: 520px) {
   :root { --gap: 72px; --bead: min(22px, calc((100vw - 40px) * 55 / 906)); }   /* widest headline (Character sheet) fits the screen */
@@ -132,8 +162,12 @@ footer { text-align: center; }
   input[type=range] { max-width: none; }
   #png { margin-left: 0; width: 100%; }
   .sym .label { letter-spacing: .06em; white-space: nowrap; font-size: 9.5px; }
+  .fonts { gap: 12px; }
+  .font-btn { padding: 16px 8px 14px; }
+  .font-btn .sample { font-size: 46px; }
+  .font-btn .font-name { font-size: 11.5px; }
 }
-@media (prefers-reduced-motion: reduce) { .beads:hover, .beads:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .beads:hover, .beads:active { transform: none; } .font-btn:hover, .font-btn:active { transform: rotate(var(--r, -1deg)); transition: none; } }
 </style>
 
 <div class="page">
@@ -170,7 +204,22 @@ footer { text-align: center; }
     <h2><img src="kit/h-type-test.webp" style="--w: 600" alt="Type test"></h2>
     <div class="card note">
       <img class="sticker" src="kit/star-blue.webp" alt="">
-      <p>Use this area to test this typeface. You can also download a png of the words you type here.</p>
+      <p>Use this area to test this typeface. You can also download a png of the words you type here. Pick Outline to make the letters any colour you like.</p>
+      <div class="styles">
+        <div class="seg" role="group" aria-label="Style">
+          <button type="button" data-style="shadow" aria-pressed="true">Shadow</button>
+          <button type="button" data-style="outline" aria-pressed="false">Outline</button>
+        </div>
+        <div class="swatches" id="swatches" role="group" aria-label="Outline colour" hidden>
+          <button type="button" class="sw" style="--c:#1d1b1b" data-c="#1d1b1b" aria-label="Black" aria-pressed="true"></button>
+          <button type="button" class="sw" style="--c:#e0245e" data-c="#e0245e" aria-label="Red" aria-pressed="false"></button>
+          <button type="button" class="sw" style="--c:#f49ac1" data-c="#f49ac1" aria-label="Pink" aria-pressed="false"></button>
+          <button type="button" class="sw" style="--c:#2a5bd7" data-c="#2a5bd7" aria-label="Blue" aria-pressed="false"></button>
+          <button type="button" class="sw" style="--c:#7a2bd1" data-c="#7a2bd1" aria-label="Purple" aria-pressed="false"></button>
+          <button type="button" class="sw" style="--c:#2e9e5b" data-c="#2e9e5b" aria-label="Green" aria-pressed="false"></button>
+          <label class="sw custom" aria-label="Pick any colour"><input type="color" id="customColor" value="#f5b700"></label>
+        </div>
+      </div>
       <div class="preview" id="preview" aria-live="polite"></div>
       <label class="label" for="txt">Type here</label>
       <textarea id="txt" rows="2" spellcheck="false">the hayley williams show &lt;3 { }</textarea>
@@ -203,6 +252,7 @@ footer { text-align: center; }
         <div class="tag"><span class="label">Procreate</span>Actions › Add › Add Text, then Edit Style › Import Font.</div>
       </div>
       <p class="fine">It shows up as “Ms.Williams Shadow”. The pink and black are built in, so changing the text colour won't change them. Full colour in Illustrator, Photoshop, Mac apps, Windows 10/11 and browsers; apps without colour-font support, like Figma, show the letters without the outline and shadow.</p>
+      <p class="fine">Want your own colours? Install “Ms.Williams Outline” too. It's a single colour, so any colour picker changes it, and the inside of each letter is see-through, so your photo shows through.</p>
     </div>
   </section>
 
@@ -216,10 +266,24 @@ footer { text-align: center; }
     </div>
   </section>
 
-  <div class="get" id="get">
-    <button class="beads" type="button" data-download aria-label="Download the Ms.Williams font"><img src="kit/download-font.webp" alt=""></button>
+  <section class="get" id="get" aria-label="Download font">
+    <h2 class="get-head"><img src="kit/download-font.webp" style="--w: 780" alt="Download font"></h2>
+    <div class="fonts">
+      <button class="font-btn" type="button" data-download>
+        <span class="sample shadow" aria-hidden="true">Abc</span>
+        <span class="font-name">Ms.Williams Shadow</span>
+        <span class="fine">Pink and black, built in</span>
+        <span class="pill">Download</span>
+      </button>
+      <button class="font-btn" type="button" data-outline-download>
+        <span class="sample outline" aria-hidden="true">Abc</span>
+        <span class="font-name">Ms.Williams Outline</span>
+        <span class="fine">One colour, any colour</span>
+        <span class="pill">Download</span>
+      </button>
+    </div>
     <div id="status" role="status"></div>
-  </div>
+  </section>
 
   <aside class="more" aria-label="More fan fonts">
     <span class="label">More fan fonts</span>
@@ -252,6 +316,23 @@ function render() {
   p.textContent = $('txt').value || ' ';
   p.style.setProperty('--size', $('size').value + 'px');
 }
+/* Shadow / Outline switch: Outline is one colour, so it can be any colour */
+let style = 'shadow', colour = '#1d1b1b';
+const swatches = [...document.querySelectorAll('.sw[data-c]')];
+function setColour(c, btn) {
+  colour = c;
+  swatches.forEach(s => s.setAttribute('aria-pressed', String(s === btn)));
+  $('preview').style.setProperty('--outline', c);
+}
+document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => {
+  style = b.dataset.style;
+  document.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('preview').classList.toggle('outline', style === 'outline');
+  $('swatches').hidden = style !== 'outline';
+});
+swatches.forEach(s => s.onclick = () => setColour(s.dataset.c, s));
+$('customColor').addEventListener('input', e => setColour(e.target.value, null));
+
 $('txt').addEventListener('input', render);
 $('size').addEventListener('input', render);
 if (window.innerWidth < 520) $('size').value = 38;   // a phone-sized start
@@ -261,7 +342,7 @@ render();
 // Drawn on a canvas at print-friendly size (200px letters, lines wrapped to 2000px), transparent
 // background, trimmed to the ink. The colour font draws in colour on canvas like it does on the page.
 async function makePng() {
-  const FONT = '200px "Ms.Williams Shadow"', MAXW = 2000, LH = 280, PAD = 60;
+  const FONT = style === 'outline' ? '200px "Ms.Williams Outline"' : '200px "Ms.Williams Shadow"', MAXW = 2000, LH = 280, PAD = 60;
   await document.fonts.load(FONT, $('txt').value || 'a');
   const m = document.createElement('canvas').getContext('2d'); m.font = FONT;
   const lines = [];
@@ -276,6 +357,7 @@ async function makePng() {
   const w = Math.ceil(Math.max(...lines.map(l => m.measureText(l).width))) + PAD * 2;
   const c = document.createElement('canvas'); c.width = w; c.height = lines.length * LH + PAD * 2;
   const g = c.getContext('2d'); g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = style === 'outline' ? colour : '#000';
   lines.forEach((l, i) => g.fillText(l, w / 2, PAD + LH * (i + .5)));
   // trim to the drawn pixels, keeping a small margin
   const d = g.getImageData(0, 0, c.width, c.height).data;
@@ -295,7 +377,7 @@ $('png').onclick = async () => {
   try {
     const blob = await makePng();
     if (!blob) { say('Type something first.'); return; }
-    const name = 'ms-williams-' + ($('txt').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'type') + '.png';
+    const name = 'ms-williams-' + (style === 'outline' ? 'outline-' : '') + ($('txt').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'type') + '.png';
     // Phones: the share sheet has "Save Image", which puts it in Photos rather than Files
     const file = new File([blob], name, { type: 'image/png' });
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -333,6 +415,12 @@ async function download() {
   } catch { status('Couldn’t get the font file. Try again in a moment.'); }
 }
 document.querySelectorAll('[data-download]').forEach(b => b.onclick = download);
+document.querySelectorAll('[data-outline-download]').forEach(b => b.onclick = async () => {
+  try {
+    const r = await fetch('download/MsWilliamsOutline-Regular.ttf'); if (!r.ok) throw 0;
+    await saveBlob('MsWilliamsOutline-Regular.ttf', await r.blob(), 'font/ttf');
+  } catch { status('Couldn’t get the Outline font. Try again in a moment.'); }
+});
 })();
 </script>
 
